@@ -1,0 +1,49 @@
+<aside class="w-72 bg-white border-r border-gray-100 flex flex-col fixed h-full z-20">
+    <div class="p-8">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-[#1e293b] rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-gray-200">G</div>
+            <div>
+                <h1 class="font-extrabold text-sm leading-tight text-gray-800 uppercase tracking-tight">E-Rapor</h1>
+                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Teacher Portal</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="flex-1 px-4 space-y-1">
+        <a href="/teacher/dashboard" class="flex items-center gap-3 px-6 py-4 rounded-2xl text-sm font-bold transition <%= (currentPage === 'dashboard') ? 'bg-[#1e293b] text-white shadow-lg shadow-slate-200' : 'text-gray-400 hover:bg-gray-50' %>">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard
+        </a>
+
+        <a href="/teacher/input-nilai" class="flex items-center gap-3 px-6 py-4 rounded-2xl text-sm font-bold transition <%= (currentPage === 'input-nilai') ? 'bg-[#1e293b] text-white shadow-lg shadow-slate-200' : 'text-gray-400 hover:bg-gray-50' %>">
+            <i data-lucide="edit-3" class="w-5 h-5"></i> Input Nilai
+        </a>
+
+        <a href="/teacher/validasi-nilai" class="flex items-center gap-3 px-6 py-4 rounded-2xl text-sm font-bold transition <%= (currentPage === 'validasi-nilai') ? 'bg-[#1e293b] text-white shadow-lg shadow-slate-200' : 'text-gray-400 hover:bg-gray-50' %>">
+            <i data-lucide="check-square" class="w-5 h-5"></i> Validasi Nilai
+        </a>
+
+        <a href="/teacher/data-siswa" class="flex items-center gap-3 px-6 py-4 rounded-2xl text-sm font-bold transition <%= (currentPage === 'data-siswa') ? 'bg-[#1e293b] text-white shadow-lg shadow-slate-200' : 'text-gray-400 hover:bg-gray-50' %>">
+            <i data-lucide="users" class="w-5 h-5"></i> Data Siswa
+        </a>
+    </nav>
+
+    <div class="p-6 border-t border-gray-50">
+        <div class="bg-gray-50 p-4 rounded-2xl flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-white font-bold text-xs uppercase">
+                    <%= user?.nama_siswa?.charAt(0) || 'G' %>
+                </div>
+                <div>
+                    <p class="text-[11px] font-extrabold text-gray-800 leading-none"><%= user?.nama_siswa || 'Guru' %></p>
+                    <p class="text-[9px] text-gray-400 font-bold mt-1 uppercase">Pengajar</p>
+                </div>
+            </div>
+            <a href="/auth/logout" class="text-gray-400 hover:text-red-500 transition">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+            </a>
+        </div>
+    </div>
+</aside>
+<script>
+    // Lucide icons are initialized in the main layout/view
+</script>

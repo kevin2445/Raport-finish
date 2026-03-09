@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portofolio | E-Rapor Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .sidebar-item-active { background-color: #8e949e; color: white !important; }
+        .dropdown-container { display: none; }
+        .dropdown-container.active { display: block; }
+        .rotate-icon { transform: rotate(180deg); transition: transform 0.2s; }
+        
+        /* Portfolio specific styles */
+        .card-portfolio { background: white; border-radius: 32px; border: 1px solid #f1f5f9; transition: all 0.3s ease; overflow: hidden; }
+        .card-portfolio:hover { transform: translateY(-5px); box-shadow: 0 20px 40px -15px rgba(0,0,0,0.08); }
+        .project-img { height: 200px; width: 100%; object-cover: cover; }
+        .glass-badge { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(4px); color: white; }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="flex min-h-screen">
+        <%- include('../partials/student-sidebar', { currentPage: 'portofolio' }) %>
+
+        <main class="ml-72 flex-1 p-10">
+            <header class="flex justify-end mb-8">
+                <button class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-50 text-gray-400 hover:text-gray-600 transition relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+            </header>
+
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-10 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-gray-800">Portofolio Karir</h2>
+                        <p class="text-sm text-gray-400 font-medium mt-1">Showcase pencapaian dan karya terbaik kamu</p>
+                    </div>
+                    <button class="bg-[#8e949e] text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-gray-700 transition shadow-lg shadow-gray-200 flex items-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Tambah Karya
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-12 gap-8">
+                    <!-- Intro Card -->
+                    <div class="col-span-12">
+                        <div class="bg-white rounded-[40px] p-10 shadow-sm border border-gray-50 flex items-center gap-10">
+                            <div class="w-32 h-32 rounded-full bg-gray-100 overflow-hidden border-4 border-white shadow-lg">
+                                <img src="https://i.pravatar.cc/200?u=<%= student.id_siswa %>" class="w-full h-full object-cover" alt="Avatar">
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-2xl font-black text-gray-800"><%= student.nama_lengkap %></h3>
+                                <p class="text-gray-400 font-bold uppercase text-[10px] tracking-widest mt-1"><%= student.nama_jurusan %> • XII STUDENT</p>
+                                <p class="text-sm text-gray-500 mt-4 max-w-2xl leading-relaxed italic">
+                                    "Berfokus pada pengembangan solusi kreatif dan inovatif di bidang <%= student.nama_jurusan %>. Memiliki minat tinggi pada teknologi masa depan dan kolaborasi tim."
+                                </p>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="p-4 bg-gray-50 rounded-2xl text-center min-w-[100px]">
+                                    <p class="text-[20px] font-black text-gray-800">12</p>
+                                    <p class="text-[9px] font-bold text-gray-400 uppercase">Proyek</p>
+                                </div>
+                                <div class="p-4 bg-gray-50 rounded-2xl text-center min-w-[100px]">
+                                    <p class="text-[20px] font-black text-gray-800">5</p>
+                                    <p class="text-[9px] font-bold text-gray-400 uppercase">Sertifikat</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skills & Tools -->
+                    <div class="col-span-4 space-y-8">
+                        <div class="bg-white p-8 rounded-[32px] shadow-sm border border-gray-50">
+                            <h4 class="font-extrabold text-gray-800 mb-6 flex items-center gap-2">
+                                <i data-lucide="zap" class="w-5 h-5 text-orange-500"></i> Keahlian Utama
+                            </h4>
+                            <div class="space-y-6">
+                                <% const skills = [
+                                    { name: 'UI/UX Design', level: 90 },
+                                    { name: 'Frontend Dev', level: 75 },
+                                    { name: 'Graphic Design', level: 85 }
+                                ]; %>
+                                <% skills.forEach(skill => { %>
+                                    <div>
+                                        <div class="flex justify-between text-[11px] font-bold uppercase tracking-wider mb-2">
+                                            <span class="text-gray-400"><%= skill.name %></span>
+                                            <span class="text-gray-800"><%= skill.level %>%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-50 h-2 rounded-full overflow-hidden">
+                                            <div class="bg-gray-800 h-full rounded-full" style="width: <%= skill.level %>%"></div>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-[32px] shadow-sm border border-gray-50">
+                            <h4 class="font-extrabold text-gray-800 mb-6 flex items-center gap-2">
+                                <i data-lucide="tool" class="w-5 h-5 text-blue-500"></i> Tools & Software
+                            </h4>
+                            <div class="flex flex-wrap gap-2">
+                                <% ['Figma', 'VS Code', 'Photoshop', 'Git', 'Node.js', 'React'].forEach(tool => { %>
+                                    <span class="px-4 py-2 bg-gray-50 text-gray-600 text-[11px] font-bold rounded-xl border border-gray-100"><%= tool %></span>
+                                <% }) %>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Featured Projects -->
+                    <div class="col-span-8">
+                        <div class="grid grid-cols-2 gap-6">
+                            <% const projects = [
+                                { title: 'Redesain E-Commerce', desc: 'Optimasi pengalaman belanja online', img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&q=300&fit=crop', tag: 'UI/UX' },
+                                { title: 'Aplikasi Monitoring Nilai', desc: 'Sistem pantau nilai siswa real-time', img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&q=300&fit=crop', tag: 'Mobile' },
+                                { title: 'Smart School Dashboard', desc: 'Panel kendali untuk pimpinan sekolah', img: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?w=400&q=300&fit=crop', tag: 'Dashboard' },
+                                { title: 'E-Library System', desc: 'Digitalisasi perpustakaan sekolah', img: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&q=300&fit=crop', tag: 'Web App' }
+                            ]; %>
+
+                            <% projects.forEach(project => { %>
+                            <div class="card-portfolio group cursor-pointer">
+                                <div class="relative">
+                                    <img src="<%= project.img %>" class="project-img group-hover:scale-110 transition-transform duration-500" alt="Project">
+                                    <div class="absolute top-4 left-4">
+                                        <span class="glass-badge px-3 py-1 rounded-full text-[10px] font-black uppercase"><%= project.tag %></span>
+                                    </div>
+                                </div>
+                                <div class="p-6">
+                                    <h5 class="font-black text-gray-800 mb-1 group-hover:text-blue-600 transition-colors"><%= project.title %></h5>
+                                    <p class="text-xs text-gray-400 font-medium leading-relaxed"><%= project.desc %></p>
+                                    <div class="mt-4 flex justify-between items-center">
+                                        <div class="flex -space-x-2">
+                                            <div class="w-6 h-6 rounded-full bg-gray-200 border-2 border-white"></div>
+                                            <div class="w-6 h-6 rounded-full bg-gray-300 border-2 border-white"></div>
+                                        </div>
+                                        <i data-lucide="arrow-right" class="w-4 h-4 text-gray-300 group-hover:text-gray-800 group-hover:translate-x-1 transition-all"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

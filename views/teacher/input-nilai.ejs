@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Nilai Siswa | E-Rapor Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .sidebar-item-active { background-color: #1e293b; color: white !important; }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="flex min-h-screen">
+        <%- include('../partials/teacher-sidebar', { currentPage: 'input-nilai' }) %>
+
+        <main class="ml-72 flex-1 p-10">
+            <header class="flex justify-end mb-8">
+                <button class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-50 text-gray-400 hover:text-gray-600 transition relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-3 right-3 w-2 h-2 bg-blue-500 rounded-full border-2 border-white"></span>
+                </button>
+            </header>
+
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-10 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-gray-800">Input Nilai Siswa</h2>
+                        <p class="text-sm text-gray-400 font-medium mt-1">Kelola nilai akademik siswa secara digital</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <a href="/teacher/download-template" class="bg-white border border-gray-100 text-gray-800 px-6 py-3 rounded-2xl font-bold text-sm hover:bg-gray-50 transition shadow-sm flex items-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i> Download Template
+                        </a>
+                        <button onclick="document.getElementById('fileInput').click()" class="bg-[#1e293b] text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-gray-800 transition shadow-lg shadow-gray-200 flex items-center gap-2">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Upload Excel
+                        </button>
+                        <input type="file" id="fileInput" class="hidden" accept=".xlsx" onchange="handleFileUpload(this)" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-8">
+                    <!-- Subject Selection -->
+                    <div class="col-span-12">
+                        <div class="bg-white p-8 rounded-[40px] shadow-sm border border-gray-50 flex items-center justify-between">
+                            <div class="flex items-center gap-6">
+                                <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-500">
+                                    <i data-lucide="book" class="w-7 h-7"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Mata Pelajaran Aktif</p>
+                                    <select id="subjectSelect" class="text-xl font-extrabold text-gray-800 bg-transparent border-none focus:ring-0 p-0 cursor-pointer">
+                                        <% if (subjects && subjects.length > 0) { %>
+                                            <% subjects.forEach(sub => { %>
+                                                <option value="<%= sub.id_mapel %>"><%= sub.nama_mapel %></option>
+                                            <% }) %>
+                                        <% } else { %>
+                                            <option>Tidak ada Mapel</option>
+                                        <% } %>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-10">
+                                <div class="text-right">
+                                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Semester</p>
+                                    <p class="text-sm font-extrabold text-gray-800">Ganjil 2023/2024</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Progress</p>
+                                    <p class="text-sm font-extrabold text-emerald-500">75% Selesai</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Table -->
+                    <div class="col-span-12">
+                        <div class="bg-white rounded-[40px] shadow-sm border border-gray-50 overflow-hidden">
+                            <div class="p-8 border-b border-gray-50 flex justify-between items-center">
+                                <h3 class="font-extrabold text-gray-800 text-lg">Daftar Nilai Siswa</h3>
+                                <div class="relative">
+                                    <i data-lucide="search" class="w-4 h-4 absolute left-4 top-3 text-gray-400"></i>
+                                    <input type="text" placeholder="Cari nama atau NISN..." class="pl-11 pr-6 py-2.5 bg-gray-50 border-none rounded-2xl text-xs font-medium focus:ring-2 focus:ring-slate-200 transition-all w-64">
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="text-left border-b border-gray-50">
+                                            <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">NISN</th>
+                                            <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Nama Lengkap</th>
+                                            <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">Pengetahuan</th>
+                                            <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">Keterampilan</th>
+                                            <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">Nilai Akhir</th>
+                                            <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-50">
+                                        <% if (students && students.length > 0) { %>
+                                            <% students.forEach(student => { %>
+                                                <tr class="hover:bg-gray-50/50 transition-colors group">
+                                                    <td class="px-8 py-5">
+                                                        <span class="text-sm font-bold text-gray-400 group-hover:text-gray-800 transition-colors"><%= student.nisn %></span>
+                                                    </td>
+                                                    <td class="px-8 py-5">
+                                                        <div class="flex items-center gap-3">
+                                                            <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-[10px] font-black text-gray-400 uppercase">
+                                                                <%= student.nama_lengkap.charAt(0) %>
+                                                            </div>
+                                                            <span class="text-sm font-extrabold text-gray-800"><%= student.nama_lengkap %></span>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-8 py-5 text-center">
+                                                        <input type="number" value="<%= student.nilai_pengetahuan || '' %>" id="p-<%= student.id_siswa %>" class="w-16 h-10 text-center bg-gray-50 border-none rounded-xl text-sm font-black focus:ring-2 focus:ring-blue-100 transition-all" placeholder="0">
+                                                    </td>
+                                                    <td class="px-8 py-5 text-center">
+                                                        <input type="number" value="<%= student.nilai_keterampilan || '' %>" id="k-<%= student.id_siswa %>" class="w-16 h-10 text-center bg-gray-50 border-none rounded-xl text-sm font-black focus:ring-2 focus:ring-purple-100 transition-all" placeholder="0">
+                                                    </td>
+                                                    <td class="px-8 py-5 text-center">
+                                                        <span class="text-sm font-black text-gray-800" id="final-<%= student.id_siswa %>"><%= student.nilai_akhir || '-' %></span>
+                                                    </td>
+                                                    <td class="px-8 py-5 text-center">
+                                                        <button onclick="saveGrade('<%= student.id_siswa %>')" class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all shadow-sm">
+                                                            <i data-lucide="save" class="w-4 h-4"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            <% }) %>
+                                        <% } else { %>
+                                            <tr>
+                                                <td colspan="6" class="px-8 py-10 text-center text-gray-400 font-medium italic">Belum ada data siswa untuk mata pelajaran ini.</td>
+                                            </tr>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="p-8 bg-gray-50/50 flex justify-end gap-4">
+                                <button class="px-8 py-3 rounded-2xl font-bold text-sm text-gray-400 hover:text-gray-800 transition">Batalkan Perubahan</button>
+                                <button class="bg-[#1e293b] text-white px-10 py-4 rounded-2xl font-bold text-sm hover:bg-gray-800 transition shadow-lg shadow-gray-200">Simpan Semua Nilai</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        async function saveGrade(siswaId) {
+            const subjectId = document.getElementById('subjectSelect').value;
+            const p = document.getElementById(`p-${siswaId}`).value;
+            const k = document.getElementById(`k-${siswaId}`).value;
+            
+            try {
+                const response = await fetch('/teacher/save-grade', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        siswa_id: siswaId,
+                        mata_pelajaran_id: subjectId,
+                        nilai_pengetahuan: p,
+                        nilai_keterampilan: k,
+                        semester: 1 // Example
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    // Update final grade display
+                    const final = Math.round((parseInt(p || 0) + parseInt(k || 0)) / 2);
+                    document.getElementById(`final-${siswaId}`).innerText = final;
+                    
+                    // Show success notification (could use a toast)
+                    alert('Nilai berhasil disimpan!');
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error saving grade:', error);
+                alert('Gagal menyimpan nilai.');
+            }
+        }
+
+        async function handleFileUpload(input) {
+            if (!input.files || !input.files[0]) return;
+            
+            const formData = new FormData();
+            formData.append('file', input.files[0]);
+            formData.append('semester', 1);
+
+            try {
+                const response = await fetch('/teacher/upload-nilai', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                alert(result.message);
+                window.location.reload();
+            } catch (error) {
+                console.error('Error uploading file:', error);
+                alert('Gagal mengupload file.');
+            }
+        }
+    </script>
+</body>
+</html>

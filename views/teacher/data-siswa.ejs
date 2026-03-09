@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Siswa | E-Rapor Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="flex min-h-screen">
+        <%- include('../partials/teacher-sidebar', { currentPage: 'data-siswa' }) %>
+
+        <main class="ml-72 flex-1 p-10">
+            <header class="flex justify-end mb-8">
+                <button class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-50 text-gray-400 hover:text-gray-600 transition relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+            </header>
+
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-10 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-gray-800">Data Siswa</h2>
+                        <p class="text-sm text-gray-400 font-medium mt-1">Daftar lengkap siswa di bawah bimbingan Anda</p>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-4 top-3.5 text-gray-400"></i>
+                        <input type="text" placeholder="Cari NISN atau Nama..." class="pl-11 pr-6 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-medium focus:ring-2 focus:ring-slate-200 transition-all w-72 shadow-sm">
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-[40px] shadow-sm border border-gray-50 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-left border-b border-gray-50">
+                                    <th class="px-8 py-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">No</th>
+                                    <th class="px-8 py-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest">NISN</th>
+                                    <th class="px-8 py-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Nama Lengkap</th>
+                                    <th class="px-8 py-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Kelas</th>
+                                    <th class="px-8 py-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Email</th>
+                                    <th class="px-8 py-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">Status</th>
+                                    <th class="px-8 py-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                <% if (students && students.length > 0) { %>
+                                    <% students.forEach((student, index) => { %>
+                                        <tr class="hover:bg-gray-50/50 transition-colors group">
+                                            <td class="px-8 py-5 text-center">
+                                                <span class="text-sm font-bold text-gray-400"><%= index + 1 %></span>
+                                            </td>
+                                            <td class="px-8 py-5">
+                                                <span class="text-sm font-bold text-gray-800"><%= student.nisn %></span>
+                                            </td>
+                                            <td class="px-8 py-5">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400 uppercase">
+                                                        <%= student.nama_lengkap.charAt(0) %>
+                                                    </div>
+                                                    <span class="text-sm font-extrabold text-gray-800"><%= student.nama_lengkap %></span>
+                                                </div>
+                                            </td>
+                                            <td class="px-8 py-5">
+                                                <span class="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-black rounded-full uppercase tracking-widest"><%= student.nama_kelas %></span>
+                                            </td>
+                                            <td class="px-8 py-5">
+                                                <span class="text-sm font-medium text-gray-500"><%= student.email || '-' %></span>
+                                            </td>
+                                            <td class="px-8 py-5 text-center">
+                                                <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase tracking-tighter">
+                                                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> <%= student.status_siswa %>
+                                                </span>
+                                            </td>
+                                            <td class="px-8 py-5 text-center">
+                                                <button class="p-2 bg-gray-50 text-gray-400 rounded-xl hover:bg-gray-800 hover:text-white transition-all">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="7" class="px-8 py-10 text-center text-gray-400 font-medium italic">Belum ada data siswa yang terdaftar.</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-8 border-t border-gray-50 bg-gray-50/30 flex items-center justify-between">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Menampilkan <%= students.length %> siswa</p>
+                        <div class="flex gap-2">
+                            <button class="w-10 h-10 rounded-xl bg-white border border-gray-100 flex items-center justify-center text-gray-400 hover:bg-gray-800 hover:text-white transition-all shadow-sm">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <button class="w-10 h-10 rounded-xl bg-white border border-gray-100 flex items-center justify-center text-gray-400 hover:bg-gray-800 hover:text-white transition-all shadow-sm">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

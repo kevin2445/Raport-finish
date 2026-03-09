@@ -1,0 +1,96 @@
+<aside class="w-72 bg-white border-r border-gray-100 flex flex-col fixed h-full z-20">
+    <div class="p-8">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-[#8e949e] rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-gray-200">E</div>
+            <div>
+                <h1 class="font-extrabold text-sm leading-tight text-gray-800 uppercase tracking-tight">E-Rapor</h1>
+                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Digital System</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="flex-1 px-4 space-y-1">
+        <a href="/student/dashboard" class="flex items-center gap-3 px-6 py-4 rounded-2xl text-sm font-bold transition <%= (currentPage === 'dashboard') ? 'sidebar-item-active' : 'text-gray-400 hover:bg-gray-50' %>">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard
+        </a>
+
+        <div class="space-y-1">
+            <button onclick="toggleDropdown('rapor-menu', 'rapor-arrow')" class="w-full flex items-center justify-between px-6 py-4 rounded-2xl text-sm font-bold transition group <%= (currentPage === 'grades' || currentPage === 'rapor-download') ? 'sidebar-item-active' : 'text-gray-400 hover:bg-gray-50' %>">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="book-open" class="w-5 h-5 text-gray-400 group-hover:text-gray-600"></i> 
+                    <span>Rapor Digital</span>
+                </div>
+                <i data-lucide="chevron-down" id="rapor-arrow" class="w-4 h-4 transition-transform"></i>
+            </button>
+            <div id="rapor-menu" class="dropdown-container px-6 space-y-1">
+                <a href="/student/grades" class="block py-3 px-8 text-xs font-bold <%= (currentPage === 'grades') ? 'text-gray-800' : 'text-gray-400 hover:text-gray-800' %> transition">Lihat Nilai</a>
+                <a href="/student/download-rapor" class="block py-3 px-8 text-xs font-bold <%= (currentPage === 'rapor-download') ? 'text-gray-800' : 'text-gray-400 hover:text-gray-800' %> transition">Unduh Rapor</a>
+            </div>
+        </div>
+
+        <div class="space-y-1">
+            <button onclick="toggleDropdown('career-menu', 'career-arrow')" class="w-full flex items-center justify-between px-6 py-4 rounded-2xl text-sm font-bold transition group <%= (currentPage === 'cv-builder' || currentPage === 'portofolio') ? 'sidebar-item-active' : 'text-gray-400 hover:bg-gray-50' %>">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="briefcase" class="w-5 h-5 text-gray-400 group-hover:text-gray-600"></i> 
+                    <span>Career Builder</span>
+                </div>
+                <i data-lucide="chevron-down" id="career-arrow" class="w-4 h-4 transition-transform"></i>
+            </button>
+            <div id="career-menu" class="dropdown-container px-6 space-y-1">
+                <a href="/cv/builder" class="block py-3 px-8 text-xs font-bold <%= (currentPage === 'cv-builder') ? 'text-gray-800' : 'text-gray-400 hover:text-gray-800' %> transition">Template CV</a>
+                <a href="/student/portofolio" class="block py-3 px-8 text-xs font-bold <%= (currentPage === 'portofolio') ? 'text-gray-800' : 'text-gray-400 hover:text-gray-800' %> transition">Portofolio</a>
+            </div>
+        </div>
+
+        <a href="/student/academic-info" class="flex items-center gap-3 px-6 py-4 rounded-2xl text-sm font-bold transition group <%= (currentPage === 'academic-info') ? 'sidebar-item-active' : 'text-gray-400 hover:bg-gray-50' %>">
+            <i data-lucide="graduation-cap" class="w-5 h-5 group-hover:text-gray-600"></i> Academic Info
+        </a>
+    </nav>
+
+    <div class="p-6 border-t border-gray-50">
+        <div class="bg-gray-50 p-4 rounded-2xl flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img class="w-10 h-10 rounded-full bg-gray-200 object-cover" src="https://i.pravatar.cc/100?u=<%= user.id %>" alt="avatar">
+                <div>
+                    <p class="text-[11px] font-extrabold text-gray-800 leading-none"><%= user.nama_siswa %></p>
+                    <p class="text-[9px] text-gray-400 font-bold mt-1 uppercase">Siswa Kelas XII</p>
+                </div>
+            </div>
+            <a href="/auth/logout" class="text-gray-400 hover:text-red-500 transition">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+            </a>
+        </div>
+    </div>
+</aside>
+<script>
+    // Fungsi Dropdown Interaktif, pastikan ini hanya ada sekali di main layout atau di partial
+    function toggleDropdown(menuId, arrowId) {
+        const menu = document.getElementById(menuId);
+        const arrow = document.getElementById(arrowId);
+        
+        // Toggle visibility
+        menu.classList.toggle('active');
+        
+        // Rotate arrow
+        if (menu.classList.contains('active')) {
+            arrow.style.transform = 'rotate(180deg)';
+        } else {
+            arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    // Untuk mengaktifkan dropdown saat halaman dimuat jika item di dalamnya aktif
+    document.addEventListener('DOMContentLoaded', () => {
+        // Cek semua dropdown
+        document.querySelectorAll('.dropdown-container').forEach(dropdown => {
+            if (dropdown.querySelector('.text-gray-800') && !dropdown.classList.contains('active')) {
+                // Jika ada item aktif di dalam dropdown yang belum aktif, buka dropdownnya
+                const button = dropdown.previousElementSibling;
+                const arrow = button.querySelector('i[data-lucide="chevron-down"]');
+                
+                dropdown.classList.add('active');
+                if (arrow) arrow.style.transform = 'rotate(180deg)';
+            }
+        });
+    });
+</script>

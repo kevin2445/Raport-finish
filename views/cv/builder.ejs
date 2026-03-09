@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Builder - E-Rapor Digital</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                    colors: {
+                        sma: { grey: '#8E949E', dark: '#6B6E72', light: '#B0B3B8' },
+                        slate: { bg: '#F8FAFC', card: '#FFFFFF' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+        .sidebar-item-active { background-color: #8e949e; color: white !important; }
+        .dropdown-container { display: none; }
+        .dropdown-container.active { display: block; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        .a4-paper {
+            width: 210mm; min-height: 297mm; background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1); margin: 0 auto;
+            padding: 20mm; font-size: 12px; color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const AUTO_SKILLS = [
+            "Problem Solving (Matematika)", "Analytical Thinking (Fisika)", "Critical Thinking (Biologi)",
+            "Data Analysis (Kimia)", "Communication (Bahasa Inggris)"
+        ];
+        const USER_DATA = <%- JSON.stringify(user || { id: 'default', nama_siswa: 'Siswa' }) %>;
+
+        // --- SIDEBAR COMPONENT (RE-STYLED) ---
+        const Sidebar = ({ isOpen, toggleSidebar, currentPage }) => {
+            const [openMenus, setOpenMenus] = useState({
+                rapor: currentPage === 'grades' || currentPage === 'rapor-download',
+                career: currentPage === 'cv-builder' || currentPage === 'portofolio',
+            });
+            
+            useEffect(() => {
+                lucide.createIcons();
+            }, [isOpen]);
+
+            const toggleMenu = (menu) => {
+                setOpenMenus(prev => ({ ...prev, [menu]: !prev[menu] }));
+            };
+
+            const isRaporActive = currentPage === 'grades' || currentPage === 'rapor-download';
+            const isCareerActive = currentPage === 'cv-builder' || currentPage === 'portofolio';
+
+            return (
+                <React.Fragment>
+                    {isOpen && <div className="fixed inset-0 bg-black/20 z-40 lg:hidden backdrop-blur-sm" onClick={toggleSidebar}></div>}
+
+                    <aside className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-gray-100 flex flex-col transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                        <div className="p-8">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-[#8e949e] rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-gray-200">E</div>
+                                    <div>
+                                        <h1 className="font-extrabold text-sm leading-tight text-gray-800 uppercase tracking-tight">E-Rapor</h1>
+                                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Digital System</p>
+                                    </div>
+                                </div>
+                                <button onClick={toggleSidebar} className="lg:hidden text-gray-400 hover:text-gray-600">
+                                    <i data-lucide="x" className="w-6 h-6"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <nav className="flex-1 px-4 space-y-1">
+                            <a href="/student/dashboard" className={`flex items-center gap-3 px-6 py-4 rounded-2xl text-sm font-bold transition ${currentPage === 'dashboard' ? 'sidebar-item-active' : 'text-gray-400 hover:bg-gray-50'}`}>
+                                <i data-lucide="layout-grid" className="w-5 h-5"></i> Dashboard
+                            </a>
+
+                            <div>
+                                <button onClick={() => toggleMenu('rapor')} className={`w-full flex items-center justify-between px-6 py-4 rounded-2xl text-sm font-bold transition group ${isRaporActive ? 'sidebar-item-active' : 'text-gray-400 hover:bg-gray-50'}`}>
+                                    <div className="flex items-center gap-3">
+                                        <i data-lucide="book-open" className="w-5 h-5"></i> Rapor Digital
+                                    </div>
+                                    <i data-lucide="chevron-down" className={`w-4 h-4 transition-transform ${openMenus.rapor ? 'rotate-180' : ''}`}></i>
+                                </button>
+                                {openMenus.rapor && (
+                                    <div className="px-6 space-y-1 mt-1">
+                                        <a href="/student/grades" className={`block py-3 px-8 text-xs font-bold transition ${currentPage === 'grades' ? 'text-gray-800' : 'text-gray-400 hover:text-gray-800'}`}>Lihat Nilai</a>
+                                        <a href="#" className={`block py-3 px-8 text-xs font-bold transition ${currentPage === 'rapor-download' ? 'text-gray-800' : 'text-gray-400 hover:text-gray-800'}`}>Unduh Rapor</a>
+                                    </div>
+                                )}
+                            </div>
+
+                             <div>
+                                <button onClick={() => toggleMenu('career')} className={`w-full flex items-center justify-between px-6 py-4 rounded-2xl text-sm font-bold transition group ${isCareerActive ? 'sidebar-item-active' : 'text-gray-400 hover:bg-gray-50'}`}>
+                                    <div className="flex items-center gap-3">
+                                        <i data-lucide="briefcase" className="w-5 h-5"></i> Career Builder
+                                    </div>
+                                    <i data-lucide="chevron-down" className={`w-4 h-4 transition-transform ${openMenus.career ? 'rotate-180' : ''}`}></i>
+                                </button>
+                                {openMenus.career && (
+                                    <div className="px-6 space-y-1 mt-1">
+                                        <a href="/cv/builder" className={`block py-3 px-8 text-xs font-bold transition ${currentPage === 'cv-builder' ? 'text-gray-800' : 'text-gray-400 hover:text-gray-800'}`}>Template CV</a>
+                                        <a href="#" className={`block py-3 px-8 text-xs font-bold transition ${currentPage === 'portofolio' ? 'text-gray-800' : 'text-gray-400 hover:text-gray-800'}`}>Portofolio</a>
+                                    </div>
+                                )}
+                            </div>
+
+                            <a href="#" className={`flex items-center gap-3 px-6 py-4 rounded-2xl text-sm font-bold transition ${currentPage === 'academic-info' ? 'sidebar-item-active' : 'text-gray-400 hover:bg-gray-50'}`}>
+                                <i data-lucide="graduation-cap" className="w-5 h-5"></i> Academic Info
+                            </a>
+                        </nav>
+
+                        <div className="p-6 border-t border-gray-50">
+                            <div className="bg-gray-50 p-4 rounded-2xl flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <img className="w-10 h-10 rounded-full bg-gray-200 object-cover" src={`https://i.pravatar.cc/100?u=${USER_DATA.id}`} alt="avatar" />
+                                    <div>
+                                        <p className="text-[11px] font-extrabold text-gray-800 leading-none">{USER_DATA.nama_siswa}</p>
+                                        <p className="text-[9px] text-gray-400 font-bold mt-1 uppercase">Siswa Kelas XII</p>
+                                    </div>
+                                </div>
+                                <a href="/auth/logout" className="text-gray-400 hover:text-red-500 transition">
+                                    <i data-lucide="log-out" className="w-5 h-5"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </aside>
+                </React.Fragment>
+            );
+        };
+
+        const SkillMappingCard = () => {
+            useEffect(() => { lucide.createIcons(); }, []); // Render icons after mount
+            return (
+                 <div className="bg-white rounded-3xl shadow-soft p-6 border border-gray-100 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-10">
+                        <i data-lucide="sparkles" className="w-16 h-16 text-sma-grey"></i>
+                    </div>
+                    <div className="flex items-center gap-2 mb-4">
+                        <div className="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs">
+                            <i data-lucide="link" className="w-4 h-4"></i>
+                        </div>
+                        <span className="text-xs font-bold text-green-600 uppercase tracking-wide">Data Terintegrasi</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-gray-800 mb-2">Skill Mapping Otomatis</h3>
+                    <p className="text-sm text-gray-500 mb-4 max-w-md">Keahlian di bawah ini disarankan berdasarkan nilai akademik tertinggi Anda.</p>
+                    <div className="flex flex-wrap gap-2">
+                        {AUTO_SKILLS.map((skill, idx) => (
+                            <span key={idx} className="px-3 py-1.5 bg-slate-50 text-sma-grey text-xs font-semibold rounded-lg border border-slate-200 flex items-center gap-2">
+                                <i data-lucide="check-circle" className="w-3 h-3 text-green-500"></i> {skill}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const TemplateGallery = ({ selectedTemplate, setSelectedTemplate }) => {
+            useEffect(() => { lucide.createIcons(); }, [selectedTemplate]); // Re-render icons if selectedTemplate changes
+            const templates = [
+                { id: 'ats', name: 'ATS Friendly', lucide_icon: 'file-text' },
+                { id: 'creative', name: 'Creative', lucide_icon: 'palette' },
+                { id: 'modern', name: 'Modern Pro', lucide_icon: 'layers' }
+            ];
+            return (
+                 <div className="bg-white rounded-3xl shadow-soft p-6 border border-gray-100">
+                    <h3 className="text-sm font-bold text-gray-800 mb-4 uppercase tracking-wider">Pilih Template</h3>
+                    <div className="flex gap-4 overflow-x-auto hide-scroll pb-2">
+                        {templates.map((t) => (
+                            <button key={t.id} onClick={() => setSelectedTemplate(t.id)} className={`flex-shrink-0 w-32 p-4 rounded-2xl border-2 transition-all flex flex-col items-center text-center gap-3 ${selectedTemplate === t.id ? 'border-sma-grey bg-slate-50' : 'border-gray-100 bg-white'}`}>
+                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${selectedTemplate === t.id ? 'bg-sma-grey text-white' : 'bg-slate-100 text-sma-grey'}`}>
+                                    <i data-lucide={t.lucide_icon} className="w-5 h-5"></i>
+                                </div>
+                                <p className="font-bold text-[10px] text-gray-800 uppercase">{t.name}</p>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+        
+        const FormSection = ({ title, icon, children }) => {
+            useEffect(() => { lucide.createIcons(); }, []); // Render icons after mount
+            return (
+                <div className="bg-white rounded-3xl shadow-soft p-6 border border-gray-100">
+                    <div className="flex items-center gap-3 mb-6 border-b border-gray-100 pb-4">
+                        <i data-lucide={icon} className="w-5 h-5 text-sma-grey"></i>
+                        <h3 className="font-bold text-gray-800">{title}</h3>
+                    </div>
+                    <div className="space-y-4">{children}</div>
+                </div>
+            );
+        };
+
+        const LivePreview = ({ data, template }) => (
+            <div className="bg-gray-200 p-4 rounded-3xl overflow-auto h-full flex justify-center items-start shadow-inner">
+                <div className={`a4-paper transform scale-75 md:scale-90 origin-top ${template === 'ats' ? 'font-serif' : 'font-sans'}`}>
+                    <div className={`mb-8 ${template === 'creative' ? 'bg-sma-grey text-white p-12 -mx-[20mm] -mt-[20mm] mb-10 rounded-b-[60px]' : template === 'modern' ? 'border-l-[10px] border-sma-grey pl-6' : 'text-center border-b-2 border-black pb-4'}`}>
+                        <h1 className="text-3xl font-bold uppercase tracking-tight">{data.fullName || 'Nama Lengkap'}</h1>
+                        <p className={`text-lg font-medium ${template === 'creative' ? 'text-gray-200' : 'text-sma-grey'}`}>{data.role}</p>
+                    </div>
+                    <div className={`grid gap-10 ${template === 'modern' ? 'grid-cols-3' : 'grid-cols-1'}`}>
+                        {template === 'modern' && (
+                            <div className="col-span-1 border-r border-gray-100 pr-4">
+                                <h4 className="font-bold text-[10px] uppercase text-sma-grey mb-4 tracking-widest">Keahlian</h4>
+                                <div className="space-y-2">
+                                    {AUTO_SKILLS.map((s, i) => <div key={i} className="text-[10px] bg-gray-50 p-2 rounded-lg">{s.split(' (')[0]}</div>)}
+                                </div>
+                            </div>
+                        )}
+                        <div className={template === 'modern' ? 'col-span-2' : ''}>
+                            <div className="space-y-8">
+                                <section>
+                                    <h4 className={`font-bold text-xs uppercase mb-3 ${template === 'ats' ? 'border-b border-black' : 'text-sma-grey'}`}>Tentang Saya</h4>
+                                    <p className="text-xs text-gray-600 text-justify leading-relaxed">{data.about}</p>
+                                </section>
+                                <section>
+                                    <h4 className={`font-bold text-xs uppercase mb-3 ${template === 'ats' ? 'border-b border-black' : 'text-sma-grey'}`}>Pengalaman</h4>
+                                    <div className={template === 'creative' ? 'bg-gray-50 p-5 rounded-3xl border-l-4 border-sma-grey' : ''}>
+                                        <p className="font-bold text-sm text-gray-800">{data.expTitle}</p>
+                                        <p className="text-xs text-gray-600 mt-2 italic">{data.expDesc}</p>
+                                    </div>
+                                </section>
+                                {template !== 'modern' && (
+                                    <section>
+                                        <h4 className={`font-bold text-xs uppercase mb-3 ${template === 'ats' ? 'border-b border-black' : 'text-sma-grey'}`}>Keahlian</h4>
+                                        <div className="flex flex-wrap gap-2">
+                                            {AUTO_SKILLS.map((s, i) => <span key={i} className={`px-2 py-1 text-[10px] rounded ${template === 'creative' ? 'bg-sma-grey text-white' : 'border border-gray-300'}`}>{s.split(' (')[0]}</span>)}
+                                        </div>
+                                    </section>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const CareerBuilderPage = () => {
+            const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+            const [selectedTemplate, setSelectedTemplate] = useState('modern');
+            const [formData, setFormData] = useState({
+                fullName: USER_DATA.nama_siswa || 'Nama Lengkap', role: 'Future Data Scientist',
+                about: 'Siswa kelas 12 yang bersemangat dalam dunia teknologi dan data. Memiliki ketertarikan khusus pada pemrograman dan analisis statistik.',
+                expTitle: 'Ketua Divisi Teknik Robotik', expDesc: 'Memimpin tim dalam merancang dan memprogram robot untuk kompetisi nasional selama 2 tahun terakhir.'
+            });
+
+            const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+            const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+            
+            useEffect(() => {
+                lucide.createIcons(); // Initial icon render
+            }, []);
+
+            return (
+                <div className="bg-slate-bg min-h-screen flex">
+                    <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} currentPage="cv-builder" />
+                    
+                    <div className="flex-1 flex flex-col h-screen overflow-hidden">
+                        <header className="bg-white border-b border-gray-100 p-4 lg:px-8 flex justify-between items-center shrink-0">
+                            <div className="flex items-center gap-4">
+                                <button onClick={toggleSidebar} className="lg:hidden w-10 h-10 flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-xl transition-colors">
+                                    <i data-lucide="menu" className="w-6 h-6"></i>
+                                </button>
+                                <div className="hidden sm:block">
+                                    <h2 className="text-xl font-bold text-gray-800">Career Builder</h2>
+                                    <p className="text-xs text-gray-500">Buat CV profesional Anda.</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button className="bg-sma-grey hover:bg-sma-dark text-white px-4 md:px-6 py-2 rounded-xl text-xs md:text-sm font-bold shadow-lg flex items-center gap-2 transition-all">
+                                    <i data-lucide="download" className="w-4 h-4"></i> <span className="hidden xs:inline">Generate PDF</span>
+                                </button>
+                            </div>
+                        </header>
+                        
+                        <div className="flex-1 overflow-y-auto p-4 lg:p-8">
+                             <div className="max-w-8xl mx-auto space-y-6">
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                    <div className="lg:col-span-2"><SkillMappingCard /></div>
+                                    <div><TemplateGallery selectedTemplate={selectedTemplate} setSelectedTemplate={setSelectedTemplate} /></div>
+                                </div>
+                                <div className="grid grid-cols-1 xl:grid-cols-12 gap-8" style={{height: 'calc(100vh - 22rem)'}}>
+                                    <div className="xl:col-span-4 flex flex-col gap-6 overflow-y-auto pb-10 hide-scroll">
+                                        <FormSection title="Profil" icon="user">
+                                            <input type="text" name="fullName" value={formData.fullName} onChange={handleChange} className="w-full bg-gray-100 border-gray-200 rounded-xl px-4 py-2.5 text-sm" placeholder="Nama Lengkap" />
+                                            <textarea name="about" rows="3" value={formData.about} onChange={handleChange} className="w-full bg-gray-100 border-gray-200 rounded-xl px-4 py-2.5 text-sm resize-none"></textarea>
+                                        </FormSection>
+                                        <FormSection title="Pengalaman" icon="briefcase">
+                                            <input type="text" name="expTitle" value={formData.expTitle} onChange={handleChange} className="w-full bg-gray-100 border-gray-200 rounded-xl px-4 py-2.5 text-sm" placeholder="Judul Pengalaman" />
+                                            <textarea name="expDesc" rows="3" value={formData.expDesc} onChange={handleChange} className="w-full bg-gray-100 border-gray-200 rounded-xl px-4 py-2.5 text-sm resize-none"></textarea>
+                                        </FormSection>
+                                    </div>
+                                    <div className="xl:col-span-8 h-[500px] xl:h-full">
+                                        <LivePreview data={formData} template={selectedTemplate} />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<CareerBuilderPage />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Nilai | E-Rapor Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .sidebar-item-active { background-color: #8e949e; color: white !important; }
+        .dropdown-container { display: none; }
+        .dropdown-container.active { display: block; }
+        .rotate-icon { transform: rotate(180deg); transition: transform 0.2s; }
+        .table-row-hover:hover { background-color: #fcfcfc; }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="flex min-h-screen">
+        <% /* Include Sidebar and pass the current page and user */ %>
+        <%- include('../partials/student-sidebar', { currentPage: 'grades', user: user || { id: 'default', nama_siswa: 'Siswa' } }) %>
+
+        <main class="ml-72 flex-1 p-10">
+            <% /* Page Header */ %>
+            <header class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Daftar Nilai Siswa</h2>
+                    <p class="text-xs text-gray-500">Tahun Ajaran 2023/2024 - Semester Ganjil</p>
+                </div>
+                <button class="flex items-center gap-2 bg-[#8e949e] hover:bg-gray-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i> Unduh Transkrip
+                </button>
+            </header>
+
+            <div class="max-w-7xl mx-auto">
+                <% /* Stats Cards */ %>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center text-xl">
+                                <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Rata-rata IPK</p>
+                                <h3 class="text-xl font-bold text-gray-800">84.8</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-green-50 text-green-500 rounded-2xl flex items-center justify-center text-xl">
+                                <i data-lucide="book-copy" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Mata Pelajaran</p>
+                                <h3 class="text-xl font-bold text-gray-800">6 Mapel</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-orange-50 text-orange-500 rounded-2xl flex items-center justify-center text-xl">
+                                <i data-lucide="award" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Peringkat</p>
+                                <h3 class="text-xl font-bold text-gray-800">3 / 36</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <% /* Grades Table */ %>
+                <%
+                const gradeData = [
+                    { mapel: "Matematika", kkm: 75, tugas: 88, uts: 85, uas: 90, rata: 87.7, grade: "A", status: "Tuntas" },
+                    { mapel: "Fisika", kkm: 75, tugas: 80, uts: 78, uas: 82, rata: 80.0, grade: "B+", status: "Tuntas" },
+                    { mapel: "Biologi", kkm: 75, tugas: 92, uts: 88, uas: 85, rata: 88.3, grade: "A", status: "Tuntas" },
+                    { mapel: "Kimia", kkm: 75, tugas: 85, uts: 80, uas: 78, rata: 81.0, grade: "B+", status: "Tuntas" },
+                    { mapel: "Bahasa Indonesia", kkm: 70, tugas: 90, uts: 85, uas: 88, rata: 87.7, grade: "A", status: "Tuntas" },
+                    { mapel: "Bahasa Inggris", kkm: 70, tugas: 85, uts: 82, uas: 90, rata: 85.7, grade: "A-", status: "Tuntas" },
+                ];
+                %>
+                <div class="bg-white rounded-[32px] shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-8 border-b border-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800">Transkrip Nilai Akademik</h3>
+                            <p class="text-xs text-gray-400">Data nilai berdasarkan input guru mata pelajaran.</p>
+                        </div>
+                        <div class="relative">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+                            <input type="text" placeholder="Cari mapel..." class="pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-gray-200 outline-none w-full sm:w-48 transition-all" />
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="bg-gray-50/50 text-gray-400 uppercase text-[10px] font-bold tracking-widest">
+                                    <th class="px-8 py-5">Mata Pelajaran</th>
+                                    <th class="px-4 py-5 text-center">KKM</th>
+                                    <th class="px-4 py-5 text-center">Tugas</th>
+                                    <th class="px-4 py-5 text-center">UTS</th>
+                                    <th class="px-4 py-5 text-center">UAS</th>
+                                    <th class="px-4 py-5 text-center">Rata-rata</th>
+                                    <th class="px-4 py-5 text-center">Grade</th>
+                                    <th class="px-8 py-5 text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                <% gradeData.forEach(item => { %>
+                                    <tr class="table-row-hover transition-colors">
+                                        <td class="px-8 py-5">
+                                            <span class="text-sm font-semibold text-gray-700"><%= item.mapel %></span>
+                                        </td>
+                                        <td class="px-4 py-5 text-center text-sm text-gray-500 font-medium"><%= item.kkm %></td>
+                                        <td class="px-4 py-5 text-center text-sm text-gray-600"><%= item.tugas %></td>
+                                        <td class="px-4 py-5 text-center text-sm text-gray-600"><%= item.uts %></td>
+                                        <td class="px-4 py-5 text-center text-sm text-gray-600"><%= item.uas %></td>
+                                        <td class="px-4 py-5 text-center">
+                                            <span class="text-sm font-bold text-gray-800"><%= item.rata.toFixed(1) %></span>
+                                        </td>
+                                        <td class="px-4 py-5 text-center">
+                                            <span class="inline-block px-3 py-1 rounded-lg text-[10px] font-bold <%= item.grade.startsWith('A') ? 'bg-green-100 text-green-600' : 'bg-blue-100 text-blue-600' %>">
+                                                <%= item.grade %>
+                                            </span>
+                                        </td>
+                                        <td class="px-8 py-5 text-right">
+                                            <span class="text-[10px] font-bold text-green-500 bg-green-50 px-3 py-1 rounded-full uppercase tracking-tighter flex items-center gap-1.5 justify-end">
+                                                <i data-lucide="check-circle" class="w-3 h-3"></i> <%= item.status %>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="p-8 bg-gray-50/50 border-t border-gray-100">
+                        <div class="flex items-center gap-3 text-gray-500">
+                             <i data-lucide="info" class="w-5 h-5 text-gray-400"></i>
+                            <p class="text-[11px] leading-relaxed italic">
+                                * Nilai di atas bersifat transparan dan dapat dipantau secara real-time. Jika terdapat ketidaksesuaian data, silakan hubungi wali kelas atau guru mata pelajaran terkait.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <footer class="mt-20 pb-10 text-center">
+                <p class="text-[11px] font-bold text-gray-300 uppercase tracking-widest">© 2026 E-Rapor Digital • Professional Academic System</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

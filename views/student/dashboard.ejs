@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Siswa | E-Rapor Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .sidebar-item-active { background-color: #8e949e; color: white !important; }
+        .dropdown-container { display: none; }
+        .dropdown-container.active { display: block; }
+        .rotate-icon { transform: rotate(180deg); transition: transform 0.2s; }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="flex min-h-screen">
+        <%- include('../partials/student-sidebar', { currentPage: 'dashboard' }) %>
+
+        <main class="ml-72 flex-1 p-10">
+            <header class="flex justify-end mb-8">
+                <button class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-50 text-gray-400 hover:text-gray-600 transition relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+            </header>
+
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-[#8e949e] rounded-[40px] p-12 text-white relative overflow-hidden flex justify-between items-center mb-10 shadow-xl shadow-gray-200">
+                    <div class="relative z-10 max-w-md">
+                        <p class="text-sm font-medium opacity-80 mb-2">Selasa, 24 Februari 2026</p>
+                        <h2 class="text-4xl font-extrabold leading-tight mb-4">Selamat Datang, <br><%= user.nama_siswa %>!</h2>
+                        <p class="text-sm opacity-90 leading-relaxed mb-8">Semangat belajar hari ini! Jangan lupa cek jadwal dan tugas terbaru kamu di portal ini.</p>
+                        <button class="bg-white text-gray-800 px-8 py-3 rounded-2xl font-bold text-sm hover:bg-gray-100 transition shadow-lg shadow-black/5">Mulai Belajar</button>
+                    </div>
+                    <div class="relative z-10 mr-10">
+                        <div class="w-56 h-56 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/20">
+                            <img src="https://cdn-icons-png.flaticon.com/512/6202/6202851.png" class="w-40 h-40 object-contain drop-shadow-2xl" alt="win icon">
+                        </div>
+                    </div>
+                    <div class="absolute top-0 right-0 w-1/2 h-full bg-white opacity-5 transform skew-x-12 translate-x-20"></div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-8">
+                    <div class="col-span-8 space-y-8">
+                        <div class="grid grid-cols-3 gap-6">
+                            <div class="bg-white p-7 rounded-[32px] shadow-sm border border-gray-50 flex flex-col justify-between">
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Rata-rata Nilai</p>
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-3xl font-extrabold text-gray-800"><%= ipk %></h3>
+                                    <div class="text-blue-500 bg-blue-50 p-2 rounded-lg"><i data-lucide="graduation-cap" class="w-5 h-5"></i></div>
+                                </div>
+                                <p class="text-[10px] text-green-500 font-bold mt-4 flex items-center gap-1">
+                                    <i data-lucide="trending-up" class="w-3 h-3"></i> Berdasarkan nilai akhir
+                                </p>
+                            </div>
+                            <div class="bg-white p-7 rounded-[32px] shadow-sm border border-gray-50 flex flex-col justify-between">
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Status Akademik</p>
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-3xl font-extrabold text-gray-800"><%= student.status_siswa %></h3>
+                                    <div class="text-yellow-500 bg-yellow-50 p-2 rounded-lg"><i data-lucide="award" class="w-5 h-5"></i></div>
+                                </div>
+                                <p class="text-[10px] text-gray-400 font-bold mt-4 italic text-right">Status Aktif Siswa</p>
+                            </div>
+                            <div class="bg-white p-7 rounded-[32px] shadow-sm border border-gray-50 flex flex-col justify-between">
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Kehadiran</p>
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-3xl font-extrabold text-gray-800"><%= attendance %>%</h3>
+                                    <div class="text-emerald-500 bg-emerald-50 p-2 rounded-lg"><i data-lucide="clock" class="w-5 h-5"></i></div>
+                                </div>
+                                <p class="text-[10px] text-gray-400 font-bold mt-4">Data Kehadiran Digital</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <% if (grades && grades.length > 0) { %>
+                                <% grades.slice(0, 4).forEach((grade, index) => { 
+                                    const colors = ['blue', 'orange', 'purple', 'emerald'];
+                                    const color = colors[index % colors.length];
+                                    const icons = ['book', 'atom', 'code', 'binary'];
+                                    const icon = icons[index % icons.length];
+                                %>
+                                <div class="bg-white p-7 rounded-[32px] shadow-sm border border-gray-50 hover:border-<%= color %>-100 transition group">
+                                    <div class="flex justify-between items-start mb-6">
+                                        <div class="p-3 bg-<%= color %>-50 rounded-2xl text-<%= color %>-500 group-hover:scale-110 transition"><i data-lucide="<%= icon %>" class="w-6 h-6"></i></div>
+                                        <span class="text-[10px] font-bold text-gray-300 bg-gray-50 px-3 py-1 rounded-full uppercase tracking-tighter">MAPEL-<%= index + 1 %></span>
+                                    </div>
+                                    <h4 class="font-extrabold text-gray-800 text-lg mb-1"><%= grade.nama_mapel %></h4>
+                                    <p class="text-[12px] text-gray-400 font-medium mb-8">Nilai: <%= grade.nilai_akhir_sumatif %></p>
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between text-[11px] font-bold uppercase tracking-wider">
+                                            <span class="text-gray-400">Pencapaian</span>
+                                            <span class="text-gray-800 text-sm"><%= grade.nilai_akhir_sumatif %>%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                                            <div class="bg-<%= color %>-500 h-full rounded-full transition-all duration-1000" style="width: <%= grade.nilai_akhir_sumatif %>%"></div>
+                                        </div>
+                                    </div>
+                                    <a href="/student/grades" class="block w-full text-center mt-8 py-3.5 rounded-2xl border border-gray-100 text-[12px] font-extrabold text-gray-800 hover:bg-gray-800 hover:text-white transition-all shadow-sm">Lihat Detail</a>
+                                </div>
+                                <% }) %>
+                            <% } else { %>
+                                <div class="col-span-2 bg-white p-10 rounded-[32px] text-center border border-dashed border-gray-200">
+                                    <p class="text-gray-400 font-medium">Belum ada data nilai mata pelajaran.</p>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="col-span-4">
+                        <div class="bg-white p-8 rounded-[40px] shadow-sm border border-gray-50 h-full flex flex-col">
+                            <div class="flex items-center justify-between mb-10">
+                                <h3 class="font-extrabold text-gray-800 text-sm">Pengumuman Sekolah</h3>
+                                <a href="#" class="text-[11px] font-bold text-gray-300 hover:text-gray-500 transition">Lihat Semua</a>
+                            </div>
+                            
+                            <div class="space-y-10">
+                                <div class="flex gap-5">
+                                    <div class="flex flex-col items-center justify-center bg-blue-50 w-12 h-14 rounded-2xl">
+                                        <span class="text-[9px] font-black text-blue-400 uppercase leading-none mb-1">OKT</span>
+                                        <span class="text-xl font-black text-blue-600 leading-none">24</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h5 class="text-sm font-extrabold text-gray-800 mb-1 leading-tight">Ujian Tengah Semester</h5>
+                                        <p class="text-[12px] text-gray-400 leading-relaxed">Jadwal UTS dimulai 1 Nov. Harap persiapkan diri...</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-5">
+                                    <div class="flex flex-col items-center justify-center bg-orange-50 w-12 h-14 rounded-2xl">
+                                        <span class="text-[9px] font-black text-orange-400 uppercase leading-none mb-1">OKT</span>
+                                        <span class="text-xl font-black text-orange-600 leading-none">20</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h5 class="text-sm font-extrabold text-gray-800 mb-1 leading-tight">Lomba Kebersihan</h5>
+                                        <p class="text-[12px] text-gray-400 leading-relaxed">Dalam rangka bulan bahasa, siapkan dekorasi kelas terbaik.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-5">
+                                    <div class="flex flex-col items-center justify-center bg-purple-50 w-12 h-14 rounded-2xl">
+                                        <span class="text-[9px] font-black text-purple-400 uppercase leading-none mb-1">OKT</span>
+                                        <span class="text-xl font-black text-purple-600 leading-none">15</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h5 class="text-sm font-extrabold text-gray-800 mb-1 leading-tight">Libur Nasional</h5>
+                                        <p class="text-[12px] text-gray-400 leading-relaxed">Sekolah libur memperingati hari besar keagamaan.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-auto pt-10">
+                                <div class="bg-gray-50 p-6 rounded-[32px] border border-dashed border-gray-200">
+                                    <p class="text-[11px] text-center font-bold text-gray-400 leading-relaxed italic">"Pendidikan adalah senjata paling ampuh untuk mengubah dunia."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="mt-20 pb-10 text-center">
+                    <p class="text-[11px] font-bold text-gray-300 uppercase tracking-widest">© 2026 E-Rapor Digital • Professional Academic System</p>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Inisialisasi Lucide Icons
+        lucide.createIcons();
+
+
+    </script>
+</body>
+</html>

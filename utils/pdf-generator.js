@@ -1,0 +1,163 @@
+const PDFDocument = require('pdfkit');
+const fs = require('fs');
+const path = require('path');
+
+const generateRaporPDF = (studentData, gradesData, outputPath) => {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        bufferPages: true,
+        size: 'A4',
+        margin: 50
+      });
+
+      const stream = fs.createWriteStream(outputPath);
+      doc.pipe(stream);
+
+      // Header
+      doc.fontSize(16).font('Helvetica-Bold').text('RAPOR DIGITAL', { align: 'center' });
+      doc.fontSize(11).font('Helvetica').text('SMK JP 1 - Semester Ganjil 2023/2024', { align: 'center' });
+      doc.moveDown(0.5);
+
+      // Student Info
+      doc.fontSize(10).font('Helvetica-Bold').text('Data Siswa', { underline: true });
+      doc.fontSize(10).font('Helvetica')
+        .text(`Nama: ${studentData.nama_lengkap}`)
+        .text(`NISN: ${studentData.nisn}`)
+        .text(`Kelas: XII-IPA 1`)
+        .moveDown(0.5);
+
+      // Grades Table
+      doc.fontSize(10).font('Helvetica-Bold').text('Daftar Nilai Mata Pelajaran', { underline: true });
+      
+      const tableTop = doc.y + 15;
+      const col1X = 50;
+      const col2X = 120;
+      const col3X = 260;
+      const col4X = 340;
+      const col5X = 420;
+      
+      // Headers
+      doc.fontSize(9).font('Helvetica-Bold');
+      doc.text('No', col1X, tableTop);
+      doc.text('Mata Pelajaran', col2X, tableTop);
+      doc.text('KKM', col3X, tableTop);
+      doc.text('Nilai', col4X, tableTop);
+      doc.text('Predikat', col5X, tableTop);
+
+      let y = tableTop + 20;
+      const rowHeight = 20;
+
+      doc.fontSize(9).font('Helvetica');
+      gradesData.forEach((grade, index) => {
+        if (y > doc.page.height - 50) {
+          doc.addPage();
+          y = 50;
+        }
+        doc.text((index + 1).toString(), col1X, y);
+        doc.text(grade.nama_mata_pelajaran, col2X, y);
+        doc.text(grade.kkm.toString(), col3X, y);
+        doc.text(grade.nilai_pengetahuan || '-', col4X, y);
+        doc.text(grade.predikat || '-', col5X, y);
+        y += rowHeight;
+      });
+
+      // Footer
+      doc.moveDown(2);
+      doc.fontSize(8).font('Helvetica').text('Dokumen ini telah diverifikasi secara digital', { align: 'center' });
+      doc.text(`Tanggal: ${new Date().toLocaleDateString('id-ID')}`, { align: 'center' });
+
+      doc.end();
+
+      stream.on('finish', () => {
+        resolve(outputPath);
+      });
+
+      stream.on('error', (err) => {
+        reject(err);
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
+
+const generateCVPDF = (cvData, template = 'ats-friendly', outputPath) => {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        bufferPages: true,
+        size: 'A4',
+        margin: 40
+      });
+
+      const stream = fs.createWriteStream(outputPath);
+      doc.pipe(stream);
+
+      // Header
+      doc.fontSize(18).font('Helvetica-Bold').text(cvData.nama_lengkap, { align: 'center' });
+      doc.fontSize(11).font('Helvetica').text(cvData.target_pekerjaan || 'Professional', { align: 'center' });
+      
+      doc.fontSize(9).font('Helvetica').text(`Email: ${cvData.email} | Phone: ${cvData.nomor_telepon} | ${cvData.alamat}`, { align: 'center' });
+      doc.moveDown(0.5);
+
+      // Professional Summary
+      if (cvData.deskripsi_ringkas) {
+        doc.fontSize(11).font('Helvetica-Bold').text('RINGKASAN PROFESIONAL', { underline: true });
+        doc.fontSize(9).font('Helvetica').text(cvData.deskripsi_ringkas);
+        doc.moveDown(0.5);
+      }
+
+      // Skills
+      doc.fontSize(11).font('Helvetica-Bold').text('KEAHLIAN', { underline: true });
+      const skills = cvData.skills ? cvData.skills.split(',').map(s => s.trim()) : [];
+      const skillText = skills.slice(0, 6).join(' • ');
+      doc.fontSize(9).font('Helvetica').text(skillText || 'Problem Solving • Analytical Thinking • Communication');
+      doc.moveDown(0.5);
+
+      // Education
+      doc.fontSize(11).font('Helvetica-Bold').text('PENDIDIKAN', { underline: true });
+      doc.fontSize(9).font('Helvetica')
+        .text(`${cvData.sekolah || 'SMK JP 1'} (${cvData.tahun_masuk || '2021'} - ${cvData.tahun_lulus || '2024'})`)
+        .text(`IPK: ${cvData.ipk || '3.5'}`);
+      doc.moveDown(0.5);
+
+      // Experience
+      if (cvData.perusahaan) {
+        doc.fontSize(11).font('Helvetica-Bold').text('PENGALAMAN KERJA / MAGANG', { underline: true });
+        doc.fontSize(9).font('Helvetica')
+          .text(`${cvData.posisi}`)
+          .text(`${cvData.perusahaan}`)
+          .text(cvData.deskripsi_pekerjaan || '');
+        doc.moveDown(0.5);
+      }
+
+      // Achievements
+      if (cvData.prestasi) {
+        doc.fontSize(11).font('Helvetica-Bold').text('PRESTASI & PENGHARGAAN', { underline: true });
+        doc.fontSize(9).font('Helvetica').text(cvData.prestasi);
+      }
+
+      // Footer
+      doc.moveDown(2);
+      doc.fontSize(7).font('Helvetica').text('Generated by E-Raport Digital System', { align: 'center' });
+
+      doc.end();
+
+      stream.on('finish', () => {
+        resolve(outputPath);
+      });
+
+      stream.on('error', (err) => {
+        reject(err);
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
+
+module.exports = {
+  generateRaporPDF,
+  generateCVPDF
+};
